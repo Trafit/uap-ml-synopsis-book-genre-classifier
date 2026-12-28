@@ -8,7 +8,7 @@
 [![Models](https://img.shields.io/badge/Models-2-blue)](#-arsitektur-model)
 [![XAI](https://img.shields.io/badge/XAI-LIME-orange)](#-explainable-ai-lime)
 
-> **Status proyek:** Aplikasi web dan evaluasi model baseline selesai (seluruh metrik berasal dari `model/results.json`). Deployment ke Streamlit Community Cloud menyusul.
+> **Status proyek:** Aplikasi web telah di-deploy ke Streamlit Community Cloud ([buka live demo](https://book-fitruy.streamlit.app/)) dan seluruh metrik berasal dari `model/results.json`.
 
 ---
 
@@ -241,7 +241,7 @@ Bobot linear itu menunjukkan kata mana yang mendorong atau menahan genre tertent
 
 - Diterapkan pada: kedua model (BiLSTM dan DistilBERT) serta sistem akhir
 - Pengaturan interaktif di web: 100–1.000 perturbasi (default 300 di halaman Prediksi, 200 di halaman Jelajahi Model), 5–15 kata ditampilkan (default 10)
-- Penjelasan interaktif lengkap dapat dicoba langsung pada halaman **Prediksi** (Langkah 3) maupun **Jelajahi Model**; contoh visual di notebook tersimpan di [`source_code/UAP_ML_Klasifikasi_Genre_Buku_v2.ipynb`](source_code/UAP_ML_Klasifikasi_Genre_Buku_v2.ipynb).
+- Penjelasan interaktif lengkap dapat dicoba langsung pada halaman **Prediksi** (Langkah 3) maupun **Jelajahi Model**; contoh visual di notebook tersimpan di [`source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb`](source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb).
 
 Berikut contoh penjelasan LIME dari run notebook (bobot positif mendorong kelas prediksi, negatif menahannya):
 
@@ -287,8 +287,8 @@ antar eksekusi kecuali seed dikunci (di sini dikunci, `random_state` = 42).
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/Trafit/Modul_6_ML-UAP_Tengku.git
-cd Modul_6_ML-UAP_Tengku
+git clone https://github.com/Trafit/uap-ml-synopsis-book-genre-classifier.git
+cd uap-ml-synopsis-book-genre-classifier
 ```
 
 ### 2. Pasang Dependencies
@@ -341,7 +341,7 @@ Pengujian memakai model mini acak (tidak butuh model asli maupun internet) dan m
 
 ### Melatih Ulang Model
 
-Seluruh alur ada dalam satu notebook: [`source_code/UAP_ML_Klasifikasi_Genre_Buku_v2.ipynb`](source_code/UAP_ML_Klasifikasi_Genre_Buku_v2.ipynb) (Google Colab). Jalankan sel dari atas ke bawah. Notebook terbagi atas bagian:
+Seluruh alur ada dalam satu notebook: [`source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb`](source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb) (Google Colab). Jalankan sel dari atas ke bawah. Notebook terbagi atas bagian:
 
 | Bagian | Isi |
 | --- | --- |
@@ -362,16 +362,16 @@ Seed yang dipakai: 42.
 
 ## 🌐 Live Demo
 
-*Belum di-deploy — tautan Streamlit Community Cloud akan ditambahkan setelah deployment selesai.*
+**[Buka aplikasi Lentera Aksara](https://book-fitruy.streamlit.app/)**
 
-Hosting yang direncanakan: **Streamlit Community Cloud** dengan bobot DistilBERT diunduh dari **Hugging Face Hub** (`Fitruy/...` via secret `HF_MODEL_REPO`) dan *keepalive* otomatis lewat `.github/workflows/keepalive.yml`.
+Hosting: **Streamlit Community Cloud** dengan bobot DistilBERT diunduh dari **Hugging Face Hub** (`Fitruy/book-genre-distilbert` via secret `HF_MODEL_REPO`) dan *keepalive* otomatis lewat `.github/workflows/keepalive.yml`.
 
 ---
 
 ## 📁 Struktur Proyek
 
 ```
-Modul_6_ML-UAP_Tengku/
+uap-ml-synopsis-book-genre-classifier/
 │
 ├── app.py                  # Aplikasi web Streamlit (4 halaman: Beranda, Prediksi, Jelajahi Model, Performa & Tentang)
 ├── requirements.txt        # Dependencies aplikasi (PyTorch CPU)
@@ -385,7 +385,7 @@ Modul_6_ML-UAP_Tengku/
 │   └── config.toml         # Konfigurasi dan tema Streamlit
 │
 ├── source_code/
-│   └── UAP_ML_Klasifikasi_Genre_Buku_v2.ipynb   # Notebook utama (eksplorasi hingga evaluasi & ekspor)
+│   └── UAP_ML_Klasifikasi_Genre_Buku.ipynb      # Notebook utama (eksplorasi hingga evaluasi & ekspor)
 │
 ├── model/
 │   ├── label_map.json      # Pemetaan 12 kelas genre
