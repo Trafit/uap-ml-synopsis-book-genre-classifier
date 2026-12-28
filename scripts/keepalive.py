@@ -15,6 +15,7 @@ URL juga bisa diberikan lewat variabel lingkungan STREAMLIT_APP_URL.
 from __future__ import annotations
 
 import argparse
+import http.cookiejar
 import logging
 import os
 import sys
@@ -30,12 +31,14 @@ LOG = logging.getLogger("keepalive")
 def ping(url: str, timeout: float = 45.0) -> bool:
     """Kembalikan True bila endpoint health dan halaman utama merespons HTTP 200."""
     base = url.rstrip("/")
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     ok = True
     for label, target in (("health", f"{base}/_stcore/health"), ("halaman", base)):
         req = urllib.request.Request(target, headers={"User-Agent": USER_AGENT})
         status = None
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with opener.open(req, timeout=timeout) as resp:
                 status = resp.status
                 resp.read(1024)
         except urllib.error.HTTPError as exc:

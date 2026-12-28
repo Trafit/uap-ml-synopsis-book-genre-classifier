@@ -34,10 +34,16 @@ jobs:
           URL="${APP_URL%/}"
           echo "Menjaga aplikasi tetap bangun: $URL"
 
+          # Streamlit Cloud melakukan redirect 303 berbasis cookie sesi meski aplikasi publik;
+          # pakai cookie jar agar curl mengikuti rantai redirect hingga HTTP 200.
+          COOKIE_JAR="$(mktemp)"
+          trap 'rm -f "$COOKIE_JAR"' EXIT
+
           code="000"
           for attempt in 1 2 3 4 5; do
             # Permintaan pertama bisa membangunkan container yang sedang tidur; beri waktu hingga 90 detik.
             code=$(curl -sS -o /dev/null -w '%{http_code}' -L --max-time 90 \
+              -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
               -H 'User-Agent: lentera-keepalive/1.0' \
               "$URL/_stcore/health" 2>/dev/null || true)
             code="${code:-000}"
@@ -50,6 +56,7 @@ jobs:
 
           # Buka halaman utama juga supaya kunjungan tercatat penuh, bukan hanya endpoint health.
           page=$(curl -sS -o /dev/null -w '%{http_code}' -L --max-time 90 \
+            -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
             -H 'User-Agent: lentera-keepalive/1.0' "$URL" 2>/dev/null || true)
           page="${page:-000}"
           echo "Halaman utama: HTTP $page"
