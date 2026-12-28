@@ -43,8 +43,8 @@ MODE_LABELS = {
 }
 SINGLE_MODE_LABELS = {
     "final": "Sistem akhir",
-    "distilbert": "DistilBERT saja",
-    "bilstm": "BiLSTM saja",
+    "distilbert": "DistilBERT",
+    "bilstm": "BiLSTM",
     "compare": "Bandingkan semua model",
 }
 BATCH_MAX_ROWS = 500
@@ -558,7 +558,14 @@ def render_home(classes, results):
         last = ladder[-1] if isinstance(ladder[-1], dict) else {}
         headline_val = predicate_or_none(pick(last, "test macro-F1", "test_macro_f1", "macro_f1"))
         headline_label = "Macro-F1 sistem akhir pada data uji"
-        headline_src = "Sistem akhir (ensemble + bias kelas)"
+        parts = []
+        if final_cfg.get("use_ensemble"):
+            parts.append("ensemble DistilBERT + BiLSTM")
+        else:
+            parts.append("DistilBERT")
+        if final_cfg.get("use_bias"):
+            parts.append("bias kelas")
+        headline_src = f"Sistem akhir ({' + '.join(parts)})"
     else:
         headline_val = predicate_or_none(bert.get("f1_macro"))
         headline_label = "Macro-F1 DistilBERT pada data uji"
@@ -828,7 +835,7 @@ def _single_result_panel(classes, predictor, res, top_k: int):
     n_words = count_words(res["clean"])
     runner_up = float(np.sort(p)[-2]) if len(p) > 1 else 0.0
     model_desc = predictor.describe_final() if m == "final" else (
-        "DistilBERT baseline" if m == "distilbert" else "BiLSTM baseline")
+        "DistilBERT" if m == "distilbert" else "BiLSTM")
     badge_cls = "badge-accent" if m == "final" else "badge-green"
     st.html(
         '<div class="verdict">'
@@ -1180,8 +1187,8 @@ def render_predict(classes, predictor, results):
             mode = st.radio("Model", mode_options, horizontal=True, key="mode",
                             format_func=lambda m: SINGLE_MODE_LABELS.get(m, m))
             desc = predictor.describe_final() if mode == "final" else {
-                "distilbert": "DistilBERT baseline saja (tanpa ensemble).",
-                "bilstm": "BiLSTM baseline saja (tanpa DistilBERT).",
+                "distilbert": "DistilBERT",
+                "bilstm": "BiLSTM",
                 "compare": "Jalankan semua model yang tersedia lalu bandingkan hasilnya.",
             }.get(mode, "")
             st.html(f'<p class="config-hint"><span class="badge badge-green">Aktif</span>'
@@ -1318,8 +1325,8 @@ def _explore_lime_display(classes, er):
 
 
 def predictor_label(mode: str) -> str:
-    return {"final": "Sistem akhir", "distilbert": "DistilBERT baseline",
-            "bilstm": "BiLSTM baseline"}.get(mode, mode)
+    return {"final": "Sistem akhir", "distilbert": "DistilBERT",
+            "bilstm": "BiLSTM"}.get(mode, mode)
 
 
 def render_explore(classes, predictor, results):
@@ -1549,6 +1556,13 @@ def render_explore(classes, predictor, results):
                 "chart", "Gambar F1 per kelas tidak ditemukan",
                 "Letakkan f1_per_class.png di folder assets/ untuk menampilkannya di sini."))
 
+    # --- Figur contoh LIME (data uji)
+    lime_fig = ASSETS_DIR / "lime_example.png"
+    if lime_fig.is_file():
+        with st.container(key="fig_lime_example"):
+            st.image(str(lime_fig), caption="Gambar 2. Contoh penjelasan LIME pada sinopsis data uji (BiLSTM vs DistilBERT).",
+                     width="stretch")
+
 
 # ============================================================================
 # Halaman: Performa & Tentang
@@ -1597,19 +1611,25 @@ def render_performance(classes, predictor, results):
             "Jalankan evaluasi pada data uji lalu salin hasilnya ke folder model/."))
         st.html('</section>')
     else:
+        final_metrics = final_cfg.get("metrics_test") if isinstance(final_cfg.get("metrics_test"), dict) else None
+        f1_final = predicate_or_none((final_metrics or {}).get("f1_macro"))
         stats = []
+        if f1_final is not None:
+            stats.append(("Macro-F1 · Sistem akhir", f"{f1_final:.4f}",
+                          "Akurasi " + fmt_pct(final_metrics.get("accuracy")) + " · " + predictor.describe_final()))
         if f1_b is not None:
             stats.append(("Macro-F1 · DistilBERT", f"{f1_b:.4f}",
-                          "Akurasi " + fmt_pct(bert.get("accuracy")) + " · baseline utama"))
+                          "Akurasi " + fmt_pct(bert.get("accuracy")) + " · baseline"))
         if f1_l is not None:
             stats.append(("Macro-F1 · BiLSTM", f"{f1_l:.4f}",
-                          "Akurasi " + fmt_pct(lstm.get("accuracy")) + " · dilatih dari nol"))
-        if diff and diff.get("mean") is not None:
-            stats.append(("Selisih DistilBERT − BiLSTM", f"{float(diff['mean']):+.4f}",
-                          "Positif berarti DistilBERT lebih baik"))
-        elif f1_b is not None and f1_l is not None:
-            stats.append(("Selisih DistilBERT − BiLSTM", f"{f1_b - f1_l:+.4f}",
-                          "Dihitung dari macro-F1 pada data uji"))
+                          "Akurasi " + fmt_pct(lstm.get("accuracy")) + " · baseline dari nol"))
+        if f1_final is None:
+            if diff and diff.get("mean") is not None:
+                stats.append(("Selisih DistilBERT − BiLSTM", f"{float(diff['mean']):+.4f}",
+                              "Positif berarti DistilBERT lebih baik"))
+            elif f1_b is not None and f1_l is not None:
+                stats.append(("Selisih DistilBERT − BiLSTM", f"{f1_b - f1_l:+.4f}",
+                              "Dihitung dari macro-F1 pada data uji"))
         stats.append(("Baseline tebakan mayoritas", fmt_pct(results.get("majority_baseline_accuracy")),
                       "Selalu menebak kelas terbanyak"))
         st.html('<div class="stat-grid">' + "".join(
@@ -1618,7 +1638,7 @@ def render_performance(classes, predictor, results):
             for i, (a, b, c) in enumerate(stats)) + '</div>')
 
         rows = []
-        for key, name in (("bilstm", "BiLSTM"), ("distilbert", "DistilBERT (baseline)")):
+        for key, name in (("bilstm", "BiLSTM (baseline)"), ("distilbert", "DistilBERT (baseline)")):
             m = results.get(key)
             if not isinstance(m, dict):
                 continue
@@ -1629,6 +1649,16 @@ def render_performance(classes, predictor, results):
                 fmt_num(m.get("recall_macro"), 4), fmt_num(m.get("f1_macro"), 4), esc(ci_text),
                 fmt_num(m.get("f1_weighted"), 4), fmt_int(m.get("params")),
                 "—" if m.get("best_epoch") is None else str(m.get("best_epoch")),
+            ])
+        if final_metrics and f1_final is not None:
+            total_params = None
+            if lstm.get("params") is not None and bert.get("params") is not None:
+                total_params = int(lstm["params"]) + int(bert["params"]) if final_cfg.get("use_ensemble") else int(bert["params"])
+            rows.append([
+                esc("Sistem akhir (ensemble)"), fmt_num(final_metrics.get("accuracy"), 4),
+                fmt_num(final_metrics.get("precision_macro"), 4), fmt_num(final_metrics.get("recall_macro"), 4),
+                fmt_num(final_metrics.get("f1_macro"), 4), "—",
+                fmt_num(final_metrics.get("f1_weighted"), 4), fmt_int(total_params), "—",
             ])
         if rows:
             st.html('<div class="result-block">' + _table_html(
@@ -1693,6 +1723,8 @@ def render_performance(classes, predictor, results):
                 lo, hi = boot["ci95"]
                 st.caption(f"Selisih macro-F1 sistem akhir terhadap DistilBERT baseline: {float(boot.get('mean', 0)):+.4f} "
                            f"(bootstrap 95%: {lo:+.4f} sampai {hi:+.4f}).")
+            if (ASSETS_DIR / "improvement.png").is_file():
+                _figure_card("improvement.png", "Gambar 2. Tangga peningkatan macro-F1 dan F1 per kelas: baseline vs sistem akhir.", "improvement")
         else:
             desc_final = predictor.describe_final()
             notes = " ".join(predictor.notes) if predictor.notes else ""
@@ -1713,9 +1745,9 @@ def render_performance(classes, predictor, results):
     with st.container(key="layout_figs"):
         c1, c2 = st.columns(2, gap="medium")
         with c1:
-            _figure_card("distilbert_cm.png", "Gambar 2. Confusion matrix DistilBERT (data uji).", "distilbert_cm")
+            _figure_card("distilbert_cm.png", "Gambar 3. Confusion matrix DistilBERT baseline (data uji).", "distilbert_cm")
         with c2:
-            _figure_card("bilstm_cm.png", "Gambar 3. Confusion matrix BiLSTM (data uji).", "bilstm_cm")
+            _figure_card("bilstm_cm.png", "Gambar 4. Confusion matrix BiLSTM baseline (data uji).", "bilstm_cm")
     st.html('</section>')
 
     # --- Kurva training
@@ -1728,9 +1760,9 @@ def render_performance(classes, predictor, results):
     with st.container(key="layout_figs_curve"):
         c1, c2 = st.columns(2, gap="medium")
         with c1:
-            _figure_card("distilbert_curve.png", "Gambar 4. Kurva pelatihan DistilBERT.", "distilbert_curve")
+            _figure_card("distilbert_curve.png", "Gambar 5. Kurva pelatihan DistilBERT baseline.", "distilbert_curve")
         with c2:
-            _figure_card("bilstm_curve.png", "Gambar 5. Kurva pelatihan BiLSTM.", "bilstm_curve")
+            _figure_card("bilstm_curve.png", "Gambar 6. Kurva pelatihan BiLSTM baseline.", "bilstm_curve")
     st.html('</section>')
 
     # --- Dokumentasi & keterbatasan

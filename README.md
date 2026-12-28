@@ -8,7 +8,7 @@
 [![Models](https://img.shields.io/badge/Models-2-blue)](#-arsitektur-model)
 [![XAI](https://img.shields.io/badge/XAI-LIME-orange)](#-explainable-ai-lime)
 
-> **Status proyek:** Aplikasi web telah di-deploy ke Streamlit Community Cloud ([buka live demo](https://book-fitruy.streamlit.app/)) dan seluruh metrik berasal dari `model/results.json`.
+> **Status proyek:** Selesai dan telah di-deploy ke Streamlit Community Cloud ([buka live demo](https://book-fitruy.streamlit.app/)). Seluruh metrik berasal dari hasil run Google Colab (T4) pada `model/results.json` dan sistem akhir `model/final_system.json` (ensemble DistilBERT + BiLSTM, macro-F1 **0,7596**, accuracy **0,7863**).
 
 ---
 
@@ -148,7 +148,7 @@ Dropout(0,4) → Linear(256 → 12)  [logit; softmax saat prediksi]
 | Loss function | Cross-entropy berbobot (class weight dari data train) |
 | Batch size / epochs | 64 / maksimum 20 dengan early stopping (sabar 4) pada macro-F1 validation |
 | Jumlah parameter | 4.107.532 |
-| Epoch terbaik | 15 (berhenti lebih awal di epoch 19 oleh early stopping, sabar 4) |
+| Epoch terbaik | 18 (dari maksimum 20; early stopping tidak terpicu) |
 
 ### 2️⃣ DistilBERT (fine-tuning, Hugging Face Transformers + PyTorch)
 
@@ -161,30 +161,52 @@ Dropout(0,4) → Linear(256 → 12)  [logit; softmax saat prediksi]
 | Loss function | Cross-entropy berbobot (class weight dari data train) |
 | Batch size / epochs | 32 / 3, checkpoint dengan macro-F1 validation terbaik |
 | Max sequence length | 256 token (sekitar 25% sinopsis terpotong) |
-| Presisi | fp32 (run lokal GTX 1650 tanpa AMP; mendukung fp16 di GPU Colab) |
+| Presisi | fp16 (mixed precision) di GPU Google Colab (T4) |
 | Jumlah parameter | 66.962.700 |
 | Epoch terbaik | 3 (epoch terakhir) |
 
-### Peningkatan Akurasi
+### Peningkatan Akurasi (Bagian 7)
 
-Arsitektur aplikasi (`src/models.py` dan `app.py`) sudah mendukung konfigurasi sistem akhir (`final_system.json`: ensemble berbobot DistilBERT + BiLSTM dan penyesuaian bias kelas). Namun pada run lokal saat ini (**GTX 1650, fp32**), **Bagian 7 notebook (eksperimen peningkatan akurasi) belum dijalankan**, sehingga aplikasi memakai **DistilBERT baseline** sebagai sistem akhir.
+Setelah baseline selesai, dilakukan penyetelan hyperparameter DistilBERT, pelatihan BiLSTM lebih panjang (`lstm_long`, 40 epoch), **ensemble berbobot**, dan uji silang penyesuaian **bias kelas**:
+
+| Eksperimen DistilBERT | Epoch | Max len | Bobot kelas | Epoch terbaik | Val macro-F1 | Waktu |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline (Bagian 4) | 3 | 256 | balanced | 3 | 0,7313 | 10,8 menit |
+| `e1_ep5_lr3e5` | 5 | 256 | balanced | 4 | 0,7414 | 17,8 menit |
+| `e2_len384` | 5 | 384 | balanced | 3 | 0,7393 | 25,6 menit |
+| **`e3_sqrtw` (terpilih)** | **5** | **256** | **sqrt** | **4** | **0,7486** | **18,1 menit** |
+
+- **BiLSTM lebih panjang (`lstm_long`)**: dilatih hingga 40 epoch (terbaik epoch **31**), menaikkan val macro-F1 dari `0,6106 → 0,6240`.
+- **Tangga peningkatan sistem akhir (`final_system.json`)**:
+
+| Tahap | Val macro-F1 | Test macro-F1 | Test accuracy |
+| --- | --- | --- | --- |
+| DistilBERT baseline (Bagian 4) | 0,7313 | 0,7348 | 0,7625 |
+| + Penyetelan DistilBERT (`e3_sqrtw`) | 0,7486 | 0,7440 | 0,7760 |
+| **+ Ensemble BiLSTM (`lstm_long`, `w_bert = 0,70`)** | **0,7526** | **0,7596** | **0,7863** |
+| + Bias kelas (tidak dipakai; CV ditahan `-0,0024`) | 0,7526 | 0,7596 | 0,7863 |
+
+![Grafik peningkatan akurasi](assets/improvement.png)
+
+Selisih **sistem akhir − DistilBERT baseline**: **+0,0248** macro-F1 (bootstrap 95% CI **`[+0,0146, +0,0358]`** — seluruhnya di atas 0). Seluruh 12 kelas meningkat, terbesar pada **Horror** (`0,548 → 0,593`, `+0,045`), **Poetry** (`0,848 → 0,891`, `+0,042`), dan **Mystery, Thriller & Crime** (`0,740 → 0,781`, `+0,041`).
 
 ---
 
 ## 📈 Hasil dan Analisis
 
-Seluruh angka di bawah ini diambil langsung dari [`model/results.json`](model/results.json) (hasil run lokal pada GPU GTX 1650 tanpa AMP/fp32).
+Seluruh angka di bawah ini diambil dari hasil run Google Colab (T4) pada [`model/results.json`](model/results.json) dan [`model/final_system.json`](model/final_system.json).
 
 ### Perbandingan Model (data uji)
 
 | Model | Accuracy | Precision (macro) | Recall (macro) | F1-Score (macro) | Waktu latih |
 | --- | --- | --- | --- | --- | --- |
-| BiLSTM | 0,6259 | 0,5788 | 0,6428 | 0,5945 | 20,5 menit (1.231,6 dtk) |
-| DistilBERT | 0,7622 | 0,7197 | 0,7602 | 0,7350 | 128,2 menit (7.692,0 dtk) |
+| BiLSTM (baseline) | 0,6503 | 0,6037 | 0,6605 | 0,6188 | 7,0 menit |
+| DistilBERT (baseline) | 0,7625 | 0,7221 | 0,7558 | 0,7348 | 10,8 menit |
+| **Sistem akhir (ensemble `e3_sqrtw` + `lstm_long`)** | **0,7863** | **0,7608** | **0,7623** | **0,7596** | — |
 
-Jumlah data uji 3.983 sinopsis; *majority baseline* accuracy 0,1951 (19,5%). Weighted-F1: BiLSTM **0,6357** dan DistilBERT **0,7665**.
+Jumlah data uji 3.983 sinopsis; *majority baseline* accuracy 0,1951 (19,5%). Weighted-F1: BiLSTM **0,6589**, DistilBERT baseline **0,7662**, sistem akhir **0,7880**.
 
-**Apakah selisihnya nyata?** Bootstrap 1.000 kali pada data uji memberi interval kepercayaan 95% untuk macro-F1: BiLSTM **0,575** sampai **0,611**, DistilBERT **0,718** sampai **0,750**. Selisih (DistilBERT dikurangi BiLSTM) adalah **+0,1406** dengan interval 95% **+0,1206** sampai **+0,1601**, yang tidak mencakup 0.
+**Apakah selisihnya nyata?** Bootstrap 1.000 kali pada data uji memberi interval kepercayaan 95% untuk macro-F1 baseline: BiLSTM **0,600** sampai **0,636**, DistilBERT **0,718** sampai **0,750**. Selisih (DistilBERT − BiLSTM) adalah **+0,1163** (CI95 **`+0,0977` s.d. `+0,1337`**), dan selisih (sistem akhir − DistilBERT baseline) adalah **+0,0248** (CI95 **`+0,0146` s.d. `+0,0358`**).
 
 ### Kurva Training
 
@@ -193,8 +215,8 @@ Jumlah data uji 3.983 sinopsis; *majority baseline* accuracy 0,1951 (19,5%). Wei
 | ![BiLSTM Loss dan Accuracy](assets/bilstm_curve.png) | ![DistilBERT Loss dan Accuracy](assets/distilbert_curve.png) |
 
 **Interpretasi**:
-- **BiLSTM**: loss latih terus turun tajam dari ~2,38 ke ~0,70, sementara loss validasi mulai mendatar setelah epoch 7 (sekitar 1,22–1,30) dan macro-F1 validasi melandai di sekitar 0,58 — tanda *overfitting* ringan hingga sedang. Epoch terbaik adalah **15**, dan early stopping (sabar 4) menghentikan pelatihan di epoch 19.
-- **DistilBERT**: loss latih turun dari ~1,35 ke ~0,50 dalam 3 epoch. Loss validasi paling rendah di epoch 2 (~0,76) lalu naik tipis di epoch 3 (~0,78), tetapi **macro-F1 validasi (~0,703 → ~0,708 → ~0,730) dan akurasi validasi (~0,736 → ~0,742 → ~0,757) terus meningkat** hingga epoch 3, sehingga checkpoint epoch 3 dipilih sebagai model terbaik.
+- **BiLSTM**: loss latih terus turun sementara val loss terendah di epoch 14 (`1,187`) dan mulai mendatar. Macro-F1 validasi mencapai puncak **0,6106** di epoch **18** dari maksimum 20 (early stopping tidak terpicu; selisih train–val sekitar `+0,110`).
+- **DistilBERT**: loss latih turun tajam selama 3 epoch, val loss terendah di epoch 2 (`0,7655`) dan naik tipis di epoch 3 (`0,7849`), sementara **macro-F1 validasi terus naik** (`0,6992 → 0,7155 → 0,7313`), sehingga checkpoint epoch 3 dipilih.
 
 ### Confusion Matrix
 
@@ -206,30 +228,30 @@ Jumlah data uji 3.983 sinopsis; *majority baseline* accuracy 0,1951 (19,5%). Wei
 
 ![Perbandingan F1 per kelas](assets/f1_per_class.png)
 
-| Genre | Data uji | BiLSTM F1 | DistilBERT F1 |
-| --- | --- | --- | --- |
-| Fantasy & Paranormal | 777 | 0,649 | 0,791 |
-| Nonfiction | 720 | 0,815 | 0,921 |
-| Romance | 565 | 0,703 | 0,780 |
-| Young Adult | 377 | 0,514 | 0,618 |
-| Mystery, Thriller & Crime | 362 | 0,605 | 0,743 |
-| Historical Fiction | 343 | 0,504 | 0,694 |
-| Classics | 224 | 0,453 | 0,671 |
-| Science Fiction | 177 | 0,617 | 0,756 |
-| Comics & Graphic | 147 | 0,608 | 0,796 |
-| Children | 126 | 0,539 | 0,667 |
-| Horror | 99 | 0,487 | 0,532 |
-| Poetry | 66 | 0,640 | 0,851 |
+| Genre | Data uji | BiLSTM F1 | DistilBERT F1 | Sistem Akhir F1 |
+| --- | --- | --- | --- | --- |
+| Fantasy & Paranormal | 777 | 0,681 | 0,794 | **0,813** |
+| Nonfiction | 720 | 0,848 | 0,927 | **0,934** |
+| Romance | 565 | 0,715 | 0,777 | **0,809** |
+| Young Adult | 377 | 0,510 | 0,612 | **0,646** |
+| Mystery, Thriller & Crime | 362 | 0,637 | 0,740 | **0,781** |
+| Historical Fiction | 343 | 0,513 | 0,685 | **0,696** |
+| Classics | 224 | 0,513 | 0,675 | **0,679** |
+| Science Fiction | 177 | 0,627 | 0,743 | **0,767** |
+| Comics & Graphic | 147 | 0,654 | 0,801 | **0,822** |
+| Children | 126 | 0,526 | 0,667 | **0,685** |
+| Horror | 99 | 0,452 | 0,548 | **0,593** |
+| Poetry | 66 | 0,752 | 0,848 | **0,891** |
 
-DistilBERT unggul di seluruh 12 kelas. Kelas terkuat adalah **Nonfiction** (0,921); kelas terlemah adalah **Horror** (0,532) dan **Young Adult** (0,618). F1 kelas kecil (Poetry dengan 66 data uji, Horror dengan 99) lebih mudah berfluktuasi karena sedikit perubahan prediksi langsung menggeser angkanya.
+DistilBERT unggul di seluruh 12 kelas dibanding BiLSTM, dan sistem akhir (ensemble `e3_sqrtw` + `lstm_long`) meningkatkan F1 **di seluruh 12 kelas** dibanding DistilBERT baseline. Kelas terkuat adalah **Nonfiction** (0,934); kelas terlemah adalah **Horror** (0,593) dan **Young Adult** (0,646).
 
 ### Analisis Kesalahan
 
-- **Pasangan yang paling sering tertukar (DistilBERT)**: Fantasy & Paranormal diprediksi Young Adult (68 sinopsis; 8,8% dari kelasnya), Romance diprediksi Young Adult (53; 9,4%), Historical Fiction diprediksi Classics (40; 11,7%), Romance diprediksi Mystery, Thriller & Crime (32; 5,7%), Fantasy & Paranormal diprediksi Horror (28; 3,6%), dan Young Adult diprediksi Fantasy & Paranormal (28; 7,4%).
-- **Pasangan yang paling sering tertukar (BiLSTM)**: Fantasy & Paranormal diprediksi Young Adult (118; 15,2%), Nonfiction diprediksi Classics (78; 10,8%), Historical Fiction diprediksi Classics (77; 22,4%), dan Fantasy & Paranormal diprediksi Romance (53; 6,8%).
+- **Pasangan yang paling sering tertukar (DistilBERT baseline)**: Fantasy & Paranormal → Young Adult (70; 9,0%), Romance → Young Adult (59; 10,4%), Historical Fiction → Classics (38; 11,1%), dan Young Adult → Fantasy & Paranormal (32; 8,5%).
+- **Pasangan yang paling sering tertukar (sistem akhir)**: Fantasy & Paranormal → Young Adult (turun jadi **50**; 6,4%), Romance → Young Adult (turun jadi **44**; 7,8%), Young Adult → Fantasy & Paranormal (39; 10,3%), Romance → Historical Fiction (29; 5,1%), Romance → Fantasy & Paranormal (29; 5,1%), dan Classics → Historical Fiction (29; 12,9%).
+- **Pasangan yang paling sering tertukar (BiLSTM baseline)**: Fantasy & Paranormal → Young Adult (107; 13,8%), Historical Fiction → Classics (72; 21,0%), Romance → Young Adult (59; 10,4%), dan Nonfiction → Classics (54; 7,5%).
 - **Kemungkinan penyebab**: pasangan yang tertukar banyak melibatkan Young Adult (kategori audiens) dan Classics (status buku), bukan genre isi cerita yang murni, sehingga satu buku wajar tergolong beberapa kategori sementara label hanya genre pertama dalam daftar.
-- **Recall lebih tinggi daripada precision**: recall rata-rata 0,760 vs precision 0,720 (DistilBERT) dan 0,643 vs 0,579 (BiLSTM). Pola ini sesuai dengan efek *class weight* yang mendorong model lebih sering memprediksi kelas minoritas.
-- **Model terbaik**: **DistilBERT**, dengan macro-F1 **0,7350** dibanding **0,5945**, interval kepercayaan bootstrap 95% yang tidak tumpang tindih (+0,1206 s.d. +0,1601), dan lebih tinggi di seluruh kelas. Harganya: 66,96 juta parameter (~16× BiLSTM) dan waktu latih jauh lebih lama di GPU lokal tanpa fp16.
+- **Model terbaik**: **Sistem akhir (ensemble `e3_sqrtw` + `lstm_long`, `w_bert = 0,70`)** dengan macro-F1 **0,7596** dan accuracy **0,7863**.
 
 ---
 
@@ -242,6 +264,8 @@ Bobot linear itu menunjukkan kata mana yang mendorong atau menahan genre tertent
 - Diterapkan pada: kedua model (BiLSTM dan DistilBERT) serta sistem akhir
 - Pengaturan interaktif di web: 100–1.000 perturbasi (default 300 di halaman Prediksi, 200 di halaman Jelajahi Model), 5–15 kata ditampilkan (default 10)
 - Penjelasan interaktif lengkap dapat dicoba langsung pada halaman **Prediksi** (Langkah 3) maupun **Jelajahi Model**; contoh visual di notebook tersimpan di [`source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb`](source_code/UAP_ML_Klasifikasi_Genre_Buku.ipynb).
+
+![Contoh penjelasan LIME](assets/lime_example.png)
 
 Berikut contoh penjelasan LIME dari run notebook (bobot positif mendorong kelas prediksi, negatif menahannya):
 
@@ -314,7 +338,7 @@ Data mentah tidak ikut di-commit. Unduh `books_1.Best_Books_Ever.csv` dari [Kagg
 
 ### 4. Siapkan Bobot Model
 
-Bobot BiLSTM (sekitar 15,7 MB) ada di `model/bilstm/`. Bobot DistilBERT (~255 MB, `model.safetensors`) tidak ikut di-commit dan akan disimpan di Hugging Face Hub di bawah akun **Fitruy** (misalnya `Fitruy/book-genre-distilbert`; unggah isi folder `model/distilbert/` lewat CLI `huggingface-cli upload`).
+Bobot BiLSTM final (~15,7 MB) ada di `model/bilstm_final/`. Bobot DistilBERT final (~255 MB, `model.safetensors`) tidak ikut di-commit dan disimpan di Hugging Face Hub **`Fitruy/book-genre-distilbert`** (unggah isi folder `model/distilbert_final/` lewat CLI `hf upload Fitruy/book-genre-distilbert ./model/distilbert_final .`).
 
 ---
 
@@ -388,12 +412,13 @@ uap-ml-synopsis-book-genre-classifier/
 │   └── UAP_ML_Klasifikasi_Genre_Buku.ipynb      # Notebook utama (eksplorasi hingga evaluasi & ekspor)
 │
 ├── model/
+│   ├── final_system.json   # Konfigurasi sistem akhir (ensemble e3_sqrtw + lstm_long, w_bert = 0.70)
 │   ├── label_map.json      # Pemetaan 12 kelas genre
 │   ├── results.json        # Metrik evaluasi data uji untuk dashboard
+│   ├── bilstm_final/       # bilstm.pt, vocab.json, config.json (lstm_long, dipakai sistem akhir)
+│   ├── distilbert_final/   # config.json & tokenizer (bobot model.safetensors di Hugging Face Hub)
 │   ├── bilstm/             # bilstm.pt, vocab.json, config.json (baseline)
-│   ├── distilbert/         # config.json & tokenizer (bobot model.safetensors di Hugging Face Hub)
-│   ├── bilstm_final/       # Placeholder opsional jika Bagian 7 dijalankan
-│   └── distilbert_final/   # Placeholder opsional jika Bagian 7 dijalankan
+│   └── distilbert/         # config.json & tokenizer baseline (model.safetensors di-ignore)
 │
 ├── scripts/
 │   └── keepalive.py        # Skrip keepalive lokal (cadangan opsional)

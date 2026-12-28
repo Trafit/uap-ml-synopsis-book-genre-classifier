@@ -27,9 +27,12 @@ Thumbs.db
 .idea/
 screenshots/
 .github/modernize/
+Alur_Dashboard_Lentera_Aksara.docx
+install_jupyter.log
 
 # Bobot DistilBERT (ratusan MB) tidak di-commit: GitHub menolak file di atas 100 MB.
 # Simpan di Hugging Face Hub (contoh: Fitruy/book-genre-distilbert), atau hapus tiga baris ini jika memakai Git LFS.
 model/**/model.safetensors
 model/**/pytorch_model.bin
 model/**/*.onnx
+*.zip

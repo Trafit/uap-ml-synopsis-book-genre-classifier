@@ -1,0 +1,127 @@
+{
+  "bert_dir": "distilbert_final",
+  "bert_max_len": 256,
+  "bert_choice": "e3_sqrtw",
+  "lstm_dir": "bilstm_final",
+  "lstm_choice": "lstm_long",
+  "bert_weight": 0.7,
+  "use_ensemble": true,
+  "class_bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "use_bias": false,
+  "classes": [
+    "Children",
+    "Classics",
+    "Comics & Graphic",
+    "Fantasy & Paranormal",
+    "Historical Fiction",
+    "Horror",
+    "Mystery, Thriller & Crime",
+    "Nonfiction",
+    "Poetry",
+    "Romance",
+    "Science Fiction",
+    "Young Adult"
+  ],
+  "metrics_test": {
+    "accuracy": 0.7863419533015316,
+    "precision_macro": 0.7607502652744201,
+    "recall_macro": 0.7622688550909169,
+    "f1_macro": 0.7596093556986384,
+    "f1_weighted": 0.7879981159477993
+  },
+  "metrics_test_baseline_distilbert": {
+    "accuracy": 0.7624905849861913,
+    "precision_macro": 0.722060498606861,
+    "recall_macro": 0.755794584630702,
+    "f1_macro": 0.7348021910543663,
+    "f1_weighted": 0.7661822498750247
+  },
+  "bootstrap_diff_macro_f1_vs_baseline": {
+    "mean": 0.02476778712683042,
+    "ci95": [
+      0.01456672308792675,
+      0.03575153084706571
+    ]
+  },
+  "ladder": [
+    {
+      "tahap": "DistilBERT baseline (bagian 4)",
+      "val macro-F1": 0.7313,
+      "test macro-F1": 0.7348,
+      "test accuracy": 0.7625
+    },
+    {
+      "tahap": "+ penyetelan DistilBERT (e3_sqrtw)",
+      "val macro-F1": 0.7486,
+      "test macro-F1": 0.744,
+      "test accuracy": 0.776
+    },
+    {
+      "tahap": "+ ensemble BiLSTM (lstm_long, w=0.70)",
+      "val macro-F1": 0.7526,
+      "test macro-F1": 0.7596,
+      "test accuracy": 0.7863
+    },
+    {
+      "tahap": "+ bias kelas (tidak dipakai)",
+      "val macro-F1": 0.7526,
+      "test macro-F1": 0.7596,
+      "test accuracy": 0.7863
+    }
+  ],
+  "experiments": [
+    {
+      "name": "baseline",
+      "val_f1": 0.7312865532177332
+    },
+    {
+      "name": "e1_ep5_lr3e5",
+      "val_f1": 0.7414426403224205,
+      "best_epoch": 4,
+      "cfg": {
+        "name": "e1_ep5_lr3e5",
+        "lr": 3e-05,
+        "epochs": 5,
+        "max_len": 256,
+        "weights": "balanced"
+      }
+    },
+    {
+      "name": "e2_len384",
+      "val_f1": 0.7392814504956998,
+      "best_epoch": 3,
+      "cfg": {
+        "name": "e2_len384",
+        "lr": 3e-05,
+        "epochs": 5,
+        "max_len": 384,
+        "weights": "balanced"
+      }
+    },
+    {
+      "name": "e3_sqrtw",
+      "val_f1": 0.7486212293286449,
+      "best_epoch": 4,
+      "cfg": {
+        "name": "e3_sqrtw",
+        "lr": 3e-05,
+        "epochs": 5,
+        "max_len": 256,
+        "weights": "sqrt"
+      }
+    }
+  ]
+}
