@@ -1,0 +1,391 @@
+{
+  "seed": 42,
+  "n_test": 3983,
+  "classes": [
+    "Children",
+    "Classics",
+    "Comics & Graphic",
+    "Fantasy & Paranormal",
+    "Historical Fiction",
+    "Horror",
+    "Mystery, Thriller & Crime",
+    "Nonfiction",
+    "Poetry",
+    "Romance",
+    "Science Fiction",
+    "Young Adult"
+  ],
+  "majority_baseline_accuracy": 0.19507908611599298,
+  "bilstm": {
+    "accuracy": 0.6259101180015064,
+    "precision_macro": 0.5788001466939864,
+    "recall_macro": 0.6427772082989155,
+    "f1_macro": 0.5944633456392806,
+    "f1_weighted": 0.635727165724311,
+    "params": 4107532,
+    "best_epoch": 15,
+    "train_seconds": 1231.6,
+    "config": {
+      "vocab_size": 30002,
+      "emb_dim": 128,
+      "hidden": 128,
+      "dropout": 0.4,
+      "n_classes": 12,
+      "max_len": 250,
+      "pad_idx": 0,
+      "unk_idx": 1
+    },
+    "macro_f1_ci95": [
+      0.5747171155084325,
+      0.6112967588297213
+    ],
+    "per_class": {
+      "Children": {
+        "precision": 0.4118,
+        "recall": 0.7778,
+        "f1": 0.5385,
+        "support": 126
+      },
+      "Classics": {
+        "precision": 0.369,
+        "recall": 0.5848,
+        "f1": 0.4525,
+        "support": 224
+      },
+      "Comics & Graphic": {
+        "precision": 0.564,
+        "recall": 0.6599,
+        "f1": 0.6082,
+        "support": 147
+      },
+      "Fantasy & Paranormal": {
+        "precision": 0.8357,
+        "recall": 0.5302,
+        "f1": 0.6488,
+        "support": 777
+      },
+      "Historical Fiction": {
+        "precision": 0.5104,
+        "recall": 0.4985,
+        "f1": 0.5044,
+        "support": 343
+      },
+      "Horror": {
+        "precision": 0.4275,
+        "recall": 0.5657,
+        "f1": 0.487,
+        "support": 99
+      },
+      "Mystery, Thriller & Crime": {
+        "precision": 0.6429,
+        "recall": 0.5718,
+        "f1": 0.6053,
+        "support": 362
+      },
+      "Nonfiction": {
+        "precision": 0.9273,
+        "recall": 0.7264,
+        "f1": 0.8146,
+        "support": 720
+      },
+      "Poetry": {
+        "precision": 0.5089,
+        "recall": 0.8636,
+        "f1": 0.6404,
+        "support": 66
+      },
+      "Romance": {
+        "precision": 0.6787,
+        "recall": 0.7292,
+        "f1": 0.7031,
+        "support": 565
+      },
+      "Science Fiction": {
+        "precision": 0.6066,
+        "recall": 0.6271,
+        "f1": 0.6167,
+        "support": 177
+      },
+      "Young Adult": {
+        "precision": 0.4628,
+        "recall": 0.5782,
+        "f1": 0.5142,
+        "support": 377
+      }
+    },
+    "top_confusions": [
+      {
+        "benar": "Fantasy & Paranormal",
+        "prediksi": "Young Adult",
+        "jumlah": 118,
+        "persen_dari_kelas": 15.2
+      },
+      {
+        "benar": "Nonfiction",
+        "prediksi": "Classics",
+        "jumlah": 78,
+        "persen_dari_kelas": 10.8
+      },
+      {
+        "benar": "Historical Fiction",
+        "prediksi": "Classics",
+        "jumlah": 77,
+        "persen_dari_kelas": 22.4
+      },
+      {
+        "benar": "Fantasy & Paranormal",
+        "prediksi": "Romance",
+        "jumlah": 53,
+        "persen_dari_kelas": 6.8
+      },
+      {
+        "benar": "Young Adult",
+        "prediksi": "Romance",
+        "jumlah": 48,
+        "persen_dari_kelas": 12.7
+      },
+      {
+        "benar": "Romance",
+        "prediksi": "Young Adult",
+        "jumlah": 47,
+        "persen_dari_kelas": 8.3
+      }
+    ]
+  },
+  "distilbert": {
+    "accuracy": 0.762239517951293,
+    "precision_macro": 0.7196857162627017,
+    "recall_macro": 0.7601660088069063,
+    "f1_macro": 0.7349807696821814,
+    "f1_weighted": 0.7664535938287944,
+    "params": 66962700,
+    "best_epoch": 3,
+    "train_seconds": 7692.0,
+    "config": {
+      "model_name": "distilbert-base-uncased",
+      "max_len": 256,
+      "batch": 32,
+      "lr": 2e-05,
+      "epochs": 3,
+      "weight_decay": 0.01,
+      "warmup_frac": 0.1
+    },
+    "macro_f1_ci95": [
+      0.7177662832447136,
+      0.7496264591059976
+    ],
+    "per_class": {
+      "Children": {
+        "precision": 0.5628,
+        "recall": 0.8175,
+        "f1": 0.6667,
+        "support": 126
+      },
+      "Classics": {
+        "precision": 0.6157,
+        "recall": 0.7366,
+        "f1": 0.6707,
+        "support": 224
+      },
+      "Comics & Graphic": {
+        "precision": 0.7593,
+        "recall": 0.8367,
+        "f1": 0.7961,
+        "support": 147
+      },
+      "Fantasy & Paranormal": {
+        "precision": 0.8608,
+        "recall": 0.7323,
+        "f1": 0.7914,
+        "support": 777
+      },
+      "Historical Fiction": {
+        "precision": 0.6721,
+        "recall": 0.7172,
+        "f1": 0.6939,
+        "support": 343
+      },
+      "Horror": {
+        "precision": 0.4627,
+        "recall": 0.6263,
+        "f1": 0.5322,
+        "support": 99
+      },
+      "Mystery, Thriller & Crime": {
+        "precision": 0.7465,
+        "recall": 0.7403,
+        "f1": 0.7434,
+        "support": 362
+      },
+      "Nonfiction": {
+        "precision": 0.9318,
+        "recall": 0.9111,
+        "f1": 0.9213,
+        "support": 720
+      },
+      "Poetry": {
+        "precision": 0.8382,
+        "recall": 0.8636,
+        "f1": 0.8507,
+        "support": 66
+      },
+      "Romance": {
+        "precision": 0.8627,
+        "recall": 0.7115,
+        "f1": 0.7798,
+        "support": 565
+      },
+      "Science Fiction": {
+        "precision": 0.7432,
+        "recall": 0.7684,
+        "f1": 0.7556,
+        "support": 177
+      },
+      "Young Adult": {
+        "precision": 0.5804,
+        "recall": 0.6605,
+        "f1": 0.6179,
+        "support": 377
+      }
+    },
+    "top_confusions": [
+      {
+        "benar": "Fantasy & Paranormal",
+        "prediksi": "Young Adult",
+        "jumlah": 68,
+        "persen_dari_kelas": 8.8
+      },
+      {
+        "benar": "Romance",
+        "prediksi": "Young Adult",
+        "jumlah": 53,
+        "persen_dari_kelas": 9.4
+      },
+      {
+        "benar": "Historical Fiction",
+        "prediksi": "Classics",
+        "jumlah": 40,
+        "persen_dari_kelas": 11.7
+      },
+      {
+        "benar": "Romance",
+        "prediksi": "Mystery, Thriller & Crime",
+        "jumlah": 32,
+        "persen_dari_kelas": 5.7
+      },
+      {
+        "benar": "Fantasy & Paranormal",
+        "prediksi": "Horror",
+        "jumlah": 28,
+        "persen_dari_kelas": 3.6
+      },
+      {
+        "benar": "Young Adult",
+        "prediksi": "Fantasy & Paranormal",
+        "jumlah": 28,
+        "persen_dari_kelas": 7.4
+      }
+    ]
+  },
+  "debug_n": null,
+  "local_run_note": "Dijalankan lokal di GTX 1650 tanpa AMP (fp32); Bagian 7 (eksperimen peningkatan) belum dijalankan.",
+  "dataset": {
+    "source": "data/books_1.Best_Books_Ever.csv",
+    "raw_rows": 52478,
+    "min_words": 10,
+    "en_threshold": 0.2,
+    "seed": 42,
+    "n_total": 39824,
+    "n_train": 31859,
+    "n_val": 3982,
+    "n_test": 3983,
+    "n_classes": 12,
+    "stages": [
+      {
+        "tahap": "Baris mentah file",
+        "jumlah": 52478
+      },
+      {
+        "tahap": "description & genres terisi",
+        "jumlah": 51140
+      },
+      {
+        "tahap": "genre valid (list tidak kosong)",
+        "jumlah": 47087
+      },
+      {
+        "tahap": "sinopsis >= 10 kata (setelah pembersihan)",
+        "jumlah": 46689
+      },
+      {
+        "tahap": "lolos filter bahasa Inggris (heuristik)",
+        "jumlah": 41830
+      },
+      {
+        "tahap": "punya genre di CLASS_MAP",
+        "jumlah": 39952
+      },
+      {
+        "tahap": "buang grup duplikat berlabel ambigu (-62)",
+        "jumlah": 39890
+      },
+      {
+        "tahap": "buang duplikat identik berlabel sama",
+        "jumlah": 39824
+      },
+      {
+        "tahap": "setelah buang kelas terlalu kecil (data akhir)",
+        "jumlah": 39824
+      }
+    ],
+    "train_class_counts": {
+      "Children": 1011,
+      "Classics": 1798,
+      "Comics & Graphic": 1178,
+      "Fantasy & Paranormal": 6217,
+      "Historical Fiction": 2740,
+      "Horror": 796,
+      "Mystery, Thriller & Crime": 2889,
+      "Nonfiction": 5756,
+      "Poetry": 534,
+      "Romance": 4515,
+      "Science Fiction": 1416,
+      "Young Adult": 3009
+    },
+    "val_class_counts": {
+      "Children": 127,
+      "Classics": 225,
+      "Comics & Graphic": 147,
+      "Fantasy & Paranormal": 777,
+      "Historical Fiction": 342,
+      "Horror": 100,
+      "Mystery, Thriller & Crime": 361,
+      "Nonfiction": 719,
+      "Poetry": 67,
+      "Romance": 564,
+      "Science Fiction": 177,
+      "Young Adult": 376
+    },
+    "test_class_counts": {
+      "Children": 126,
+      "Classics": 224,
+      "Comics & Graphic": 147,
+      "Fantasy & Paranormal": 777,
+      "Historical Fiction": 343,
+      "Horror": 99,
+      "Mystery, Thriller & Crime": 362,
+      "Nonfiction": 720,
+      "Poetry": 66,
+      "Romance": 565,
+      "Science Fiction": 177,
+      "Young Adult": 377
+    }
+  },
+  "distilbert_minus_bilstm_f1_macro": {
+    "mean": 0.1406,
+    "ci95": [
+      0.1206,
+      0.1601
+    ]
+  }
+}

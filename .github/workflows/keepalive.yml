@@ -1,0 +1,61 @@
+name: Keepalive Streamlit
+
+# Penjaga agar aplikasi Streamlit Community Cloud tidak tidur karena tidak diakses.
+# Streamlit menidurkan aplikasi setelah 12 jam tanpa kunjungan (lihat DEPLOY.md).
+# Cron di bawah berjalan setiap 5 jam; jadwal GitHub Actions bisa terlambat beberapa menit
+# saat jam sibuk, jadi beri jarak yang cukup jauh dari batas 12 jam.
+on:
+  schedule:
+    - cron: "17 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keepalive-streamlit
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ping aplikasi Streamlit
+        env:
+          APP_URL: ${{ secrets.STREAMLIT_APP_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APP_URL:-}" ]; then
+            echo "::error::Secret STREAMLIT_APP_URL belum diisi. Buka Settings > Secrets and variables > Actions, lalu tambahkan URL aplikasi, misalnya https://nama-app.streamlit.app"
+            exit 1
+          fi
+
+          URL="${APP_URL%/}"
+          echo "Menjaga aplikasi tetap bangun: $URL"
+
+          code="000"
+          for attempt in 1 2 3 4 5; do
+            # Permintaan pertama bisa membangunkan container yang sedang tidur; beri waktu hingga 90 detik.
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -L --max-time 90 \
+              -H 'User-Agent: lentera-keepalive/1.0' \
+              "$URL/_stcore/health" 2>/dev/null || true)
+            code="${code:-000}"
+            echo "Percobaan $attempt - health check: HTTP $code"
+            if [ "$code" = "200" ]; then
+              break
+            fi
+            sleep 20
+          done
+
+          # Buka halaman utama juga supaya kunjungan tercatat penuh, bukan hanya endpoint health.
+          page=$(curl -sS -o /dev/null -w '%{http_code}' -L --max-time 90 \
+            -H 'User-Agent: lentera-keepalive/1.0' "$URL" 2>/dev/null || true)
+          page="${page:-000}"
+          echo "Halaman utama: HTTP $page"
+
+          if [ "$code" != "200" ] || [ "$page" != "200" ]; then
+            echo "::error::Aplikasi tidak merespons dengan HTTP 200 (health=$code, halaman=$page)."
+            exit 1
+          fi
+          echo "Aplikasi bangun dan merespons."

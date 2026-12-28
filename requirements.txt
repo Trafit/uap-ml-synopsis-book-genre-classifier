@@ -1,0 +1,13 @@
+# Dependensi aplikasi web (dipakai juga oleh Streamlit Community Cloud).
+# Baris pertama memakai PyTorch versi CPU (kecil). Tanpa baris ini, pip memasang PyTorch versi CUDA
+# yang berukuran beberapa GB dan tidak diperlukan di hosting tanpa GPU.
+# Jika instalasi gagal karena baris ini, hapus baris --extra-index-url (instalasi menjadi lebih lambat).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers
+lime
+scikit-learn
+numpy
+pandas
+matplotlib
+streamlit>=1.69

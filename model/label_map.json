@@ -1,0 +1,30 @@
+{
+  "classes": [
+    "Children",
+    "Classics",
+    "Comics & Graphic",
+    "Fantasy & Paranormal",
+    "Historical Fiction",
+    "Horror",
+    "Mystery, Thriller & Crime",
+    "Nonfiction",
+    "Poetry",
+    "Romance",
+    "Science Fiction",
+    "Young Adult"
+  ],
+  "label2id": {
+    "Children": 0,
+    "Classics": 1,
+    "Comics & Graphic": 2,
+    "Fantasy & Paranormal": 3,
+    "Historical Fiction": 4,
+    "Horror": 5,
+    "Mystery, Thriller & Crime": 6,
+    "Nonfiction": 7,
+    "Poetry": 8,
+    "Romance": 9,
+    "Science Fiction": 10,
+    "Young Adult": 11
+  }
+}

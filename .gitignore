@@ -1,0 +1,35 @@
+# Python & cache pengujian
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.pdm-python
+.pdm-build/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+kaggle.json
+.streamlit/secrets.toml
+
+# Data mentah tidak di-commit
+data/*
+
+# Dokumentasi: hanya README.md di root yang di-push
+*.md
+!/README.md
+
+# OS / editor / artefak sementara
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+screenshots/
+.github/modernize/
+
+# Bobot DistilBERT (ratusan MB) tidak di-commit: GitHub menolak file di atas 100 MB.
+# Simpan di Hugging Face Hub (contoh: Fitruy/book-genre-distilbert), atau hapus tiga baris ini jika memakai Git LFS.
+model/**/model.safetensors
+model/**/pytorch_model.bin
+model/**/*.onnx

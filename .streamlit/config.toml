@@ -1,0 +1,17 @@
+[server]
+# Menghindari galat pengamat berkas yang dikenal terjadi dengan PyTorch di Streamlit
+fileWatcherType = "none"
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1F3A34"
+backgroundColor = "#FAF7F2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E1E1C"
